@@ -9,6 +9,8 @@ SET sql_notes = 0;
 -- Your DROP TABLE IF EXISTS statements here
 SET sql_notes = 1;
 
+-- create tables
+
 CREATE TABLE customers (
     customer_id INT PRIMARY KEY,
     signup_date DATE NOT NULL,
@@ -43,6 +45,7 @@ CREATE TABLE support_tickets (
     FOREIGN KEY (customer_id) REFERENCES customers(customer_id)
 ) ENGINE=InnoDB;
 
+-- insert values 
 
 INSERT INTO customers (customer_id, signup_date, cancel_date, status, gender, age, region) VALUES
 (1, '2023-01-10', '2023-06-15', 'canceled', 'F', 28, 'North'),
@@ -64,6 +67,7 @@ INSERT INTO transactions (customer_id, transaction_date, amount) VALUES
 (5, '2023-06-15', 130.00);
 
 -- Insert sample logins
+
 INSERT INTO logins (customer_id, login_date) VALUES
 (1, '2023-01-12'),
 (1, '2023-06-10'),
@@ -81,6 +85,7 @@ INSERT INTO support_tickets (customer_id, created_at, resolved_at, category) VAL
 (3, '2023-02-28', '2023-03-01', 'billing'),
 (5, '2023-06-25', NULL, 'technical');
 
+-- List all customers who have canceled their subscription
 SELECT 
     customer_id,
     signup_date,
@@ -89,11 +94,12 @@ SELECT
 FROM customers
 WHERE status = 'canceled';
 
+--Calculate overall churn rate (percentage of customers who canceled)
 SELECT 
     COUNT(CASE WHEN status = 'canceled' THEN 1 END) * 1.0 / COUNT(*) AS churn_rate
 FROM customers;
 
-
+--Count number of customers who churned each month
 
 SELECT 
     DATE_TRUNC('month', cancel_date) AS cancel_month,
@@ -103,13 +109,15 @@ WHERE cancel_date IS NOT NULL
 GROUP BY 1
 ORDER BY 1;
 
+
+-- Calculate number of active days for each churned customer
 SELECT 
     customer_id,
     cancel_date - signup_date AS days_active
 FROM customers
 WHERE status = 'canceled';
 
-
+-- Average spending amount grouped by customer status
 SELECT 
     c.status,
     AVG(t.amount) AS avg_spend
@@ -117,7 +125,7 @@ FROM customers c
 JOIN transactions t ON c.customer_id = t.customer_id
 GROUP BY c.status;
 
-
+-- Count logins made by customers before they churned
 SELECT 
     c.customer_id,
     COUNT(l.login_id) AS login_count
@@ -127,6 +135,7 @@ WHERE c.status = 'canceled'
   AND l.login_date < c.cancel_date
 GROUP BY c.customer_id;
 
+-- Count support tickets created by customers before they churned
 
 SELECT 
     c.customer_id,
